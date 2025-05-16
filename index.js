@@ -67,9 +67,9 @@ app.use((error, req, res, next) => {
 });
 
 // --- Start server ---
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || "https://vercel-backend-two-flame.vercel.app";
 
 server.listen(PORT, () => {
   connectDB();
-  console.log(`🚀 Server running on http://localhost:${PORT}`);
+  console.log(`🚀 Server running on ${PORT}`);
 });
