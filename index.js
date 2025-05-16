@@ -19,7 +19,8 @@ const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
     origin: process.env.CLIENT_URL || "https://vercel-client-ten.vercel.app",
-    methods: ["GET","POST"],
+    methods: ["GET", "POST"],
+    credentials: true,
   },
 });
 
@@ -31,7 +32,6 @@ io.on("connection", (socket) => {
   activeUsers++;
   io.emit("visitorCount", activeUsers);
 
-  // ✅ Handle manual or interval refresh from frontend
   socket.on("getVisitorCount", () => {
     socket.emit("visitorCount", activeUsers);
   });
@@ -47,7 +47,11 @@ io.on("connection", (socket) => {
 export { io };
 
 // --- Middleware ---
-app.use(cors({ origin: process.env.CLIENT_URL }));
+app.use(cors({
+  origin: process.env.CLIENT_URL || "https://vercel-client-ten.vercel.app",
+  methods: ["GET", "POST"],
+  credentials: true,
+}));
 app.use(clerkMiddleware());
 app.use(express.json());
 
@@ -59,17 +63,18 @@ app.use("/comments", commentRouter);
 
 // --- Error handling ---
 app.use((error, req, res, next) => {
+  const isDev = process.env.NODE_ENV !== "production";
   res.status(error.status || 500).json({
     message: error.message || "Something went wrong!",
     status: error.status,
-    stack: error.stack,
+    ...(isDev && { stack: error.stack }),
   });
 });
 
 // --- Start server ---
-const PORT = process.env.PORT || "https://vercel-backend-two-flame.vercel.app";
+const PORT = process.env.PORT || 3000;
 
 server.listen(PORT, () => {
   connectDB();
-  console.log(`🚀 Server running on ${PORT}`);
+  console.log(`🚀 Server running on port ${PORT}`);
 });
