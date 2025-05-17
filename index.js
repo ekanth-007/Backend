@@ -15,10 +15,16 @@ dotenv.config();
 const app = express();
 const server = http.createServer(app);
 
+// --- Allowed Origins ---
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://vercel-client-ten.vercel.app",
+];
+
 // --- Socket.IO setup ---
 const io = new Server(server, {
   cors: {
-    origin: process.env.CLIENT_URL || "https://vercel-client-ten.vercel.app",
+    origin: allowedOrigins,
     methods: ["GET", "POST"],
     credentials: true,
   },
@@ -43,12 +49,12 @@ io.on("connection", (socket) => {
   });
 });
 
-// Export io (optional, for emitting from elsewhere)
+// Export io if needed elsewhere
 export { io };
 
 // --- Middleware ---
 app.use(cors({
-  origin: process.env.CLIENT_URL || "https://vercel-client-ten.vercel.app",
+  origin: allowedOrigins,
   methods: ["GET", "POST"],
   credentials: true,
 }));
