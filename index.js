@@ -17,8 +17,7 @@ const server = http.createServer(app);
 
 // --- CORS Setup ---
 const allowedOrigins = [
-  "http://localhost:5173",
-  "https://vercel-client-ten.vercel.app",
+  "http://localhost:5173"
 ];
 
 const corsOptions = {
