@@ -15,13 +15,26 @@ dotenv.config();
 const app = express();
 const server = http.createServer(app);
 
-// --- Allowed Origins ---
+// --- CORS Setup ---
 const allowedOrigins = [
   "http://localhost:5173",
   "https://vercel-client-ten.vercel.app",
 ];
 
-// --- Socket.IO setup ---
+const corsOptions = {
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
+  },
+  credentials: true,
+};
+
+app.use(cors(corsOptions));
+
+// --- Socket.IO Setup ---
 const io = new Server(server, {
   cors: {
     origin: allowedOrigins,
@@ -30,7 +43,6 @@ const io = new Server(server, {
   },
 });
 
-// Live visitor counter
 let activeUsers = 0;
 
 io.on("connection", (socket) => {
@@ -52,22 +64,15 @@ io.on("connection", (socket) => {
 // Export io if needed elsewhere
 export { io };
 
-// --- Middleware ---
-app.use(cors({
-  origin: allowedOrigins,
-  methods: ["GET", "POST"],
-  credentials: true,
-}));
-app.use(clerkMiddleware());
+// --- Middleware & Routes ---
 app.use(express.json());
-
-// --- Routes ---
+app.use(clerkMiddleware());
 app.use("/webhooks", webhookRouter);
 app.use("/users", userRouter);
 app.use("/posts", postRouter);
 app.use("/comments", commentRouter);
 
-// --- Error handling ---
+// --- Error Handler ---
 app.use((error, req, res, next) => {
   const isDev = process.env.NODE_ENV !== "production";
   res.status(error.status || 500).json({
@@ -77,7 +82,7 @@ app.use((error, req, res, next) => {
   });
 });
 
-// --- Start server ---
+// --- Start Server ---
 const PORT = process.env.PORT || 3000;
 
 server.listen(PORT, () => {
